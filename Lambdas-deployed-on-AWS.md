@@ -115,10 +115,10 @@ It can take the following values:
 aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn $STATE_MACHINE_ARN --input '{"lambda":"Success"}' --name success-execution
 
 # InternalError lambda
-aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn arn:aws:states:local:0123456789:stateMachine:test-state-machine --input '{"lambda":"InternalError"}' --name internal-error-execution
+aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn $STATE_MACHINE_ARN --input '{"lambda":"InternalError"}' --name internal-error-execution
 
 # Timeout lambda
-aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn arn:aws:states:local:0123456789:stateMachine:test-state-machine --input '{"lambda":"Timeout"}' --name timeout-execution
+aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn $STATE_MACHINE_ARN --input '{"lambda":"Timeout"}' --name timeout-execution
 ```
 
 The listing of the state machine executions should return one success and two failures:
