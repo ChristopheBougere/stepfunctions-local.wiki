@@ -63,6 +63,8 @@ aws --profile $AWS_PROFILE iam create-role --role-name StepFunctionsLocal --assu
 aws --profile $AWS_PROFILE iam attach-role-policy --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole --role-name StepFunctionsLocal
 ```
 
+You now have a `$ROLE_ARN` environment variable containing the role arn.
+
 ## Create lambda functions
 We will now create three simple lambda functions:
 - Success: A lambda function that will succeed
@@ -79,12 +81,14 @@ module.exports.timeoutHandler = function (event, context, callback) { setTimeout
 zip handlers.zip handlers.js
 
 # create the functions and export lambda arns
-aws lambda --profile $AWS_PROFILE create-function --function-name InternalError --runtime nodejs6.10 --role $ROLE_ARN --handler handlers.internalErrorHandler --zip-file fileb://handlers.zip | export INTERNAL_ERROR_LAMBDA_ARN=`jq -r .FunctionArn`
-
 aws lambda --profile $AWS_PROFILE create-function --function-name Success --runtime nodejs6.10 --role $ROLE_ARN --handler handlers.successHandler --zip-file fileb://handlers.zip | export SUCCESS_LAMBDA_ARN=`jq -r .FunctionArn`
 
-aws lambda --profile $AWS_PROFILE create-function --function-name Timeout --runtime nodejs6.10 --role $ROLE_ARN --handler handlers.timeoutrHandler --zip-file fileb://handlers.zip | export TIMEOUT_LAMBDA_ARN=`jq -r .FunctionArn`
+aws lambda --profile $AWS_PROFILE create-function --function-name InternalError --runtime nodejs6.10 --role $ROLE_ARN --handler handlers.internalErrorHandler --zip-file fileb://handlers.zip | export INTERNAL_ERROR_LAMBDA_ARN=`jq -r .FunctionArn`
+
+aws lambda --profile $AWS_PROFILE create-function --function-name Timeout --runtime nodejs6.10 --role $ROLE_ARN --handler handlers.timeoutHandler --zip-file fileb://handlers.zip | export TIMEOUT_LAMBDA_ARN=`jq -r .FunctionArn`
 ```
+
+You now have `$SUCCESS_LAMBDA_ARN`, `$INTERNAL_ERROR_LAMBDA_ARN` and `$TIMEOUT_LAMBDA_ARN` as environment variables containing the corresponding lambda functions arn.
 
 # Create State Machine
 We will now create a simple State Machine.
@@ -94,6 +98,8 @@ Note: You need to start the `stepfunctions-local` server.
 cat <<EOF | xargs -0 aws stepfunctions --endpoint http://localhost:4584 create-state-machine --name test-state-machine --role-arn arn:aws:iam::0123456789:role/service-role/MyRole --definition
 {"Comment": "Test Step Function","StartAt": "StartState","States": {"StartState": {"Type": "Pass","Next": "ChoiceState"},"ChoiceState": {"Type": "Choice","Choices": [{"Variable": "$.lambda","StringEquals": "InternalError","Next": "InternalErrorLambda"},{"Variable": "$.lambda","StringEquals": "Success","Next": "SuccessLambda"},{"Variable": "$.lambda","StringEquals": "Timeout","Next": "TimeoutLambda"}],"Default": "FailState"},"FailState": {"Type": "Fail","Error": "NoLambdaError","Cause": "No Matches!"},"SuccessLambda": {"Type": "Task","Resource": "$SUCCESS_LAMBDA_ARN","Next": "EndState"},"InternalErrorLambda": {"Type": "Task","Resource": "$INTERNAL_ERROR_LAMBDA_ARN","Next": "EndState"},"TimeoutLambda": {"Type": "Task","Resource": "$TIMEOUT_LAMBDA_ARN","Next": "EndState"},"EndState": {"Type": "Pass","End": true}}}
 EOF
+
+aws stepfunctions --endpoint http://localhost:4584 list-state-machines | export STATE_MACHINE_ARN=`jq -r .stateMachines[0].stateMachineArn`
 ```
 
 ## Execute state machine
@@ -103,9 +109,10 @@ It can take the following values:
 - `Success` > will trigger `Success` lambda
 - `Timeout` > will trigger `Timeout` lambda
 - `InternalError` > will trigger `InternalError` lambda
+
 ```bash
 # Success lambda
-aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn arn:aws:states:local:0123456789:stateMachine:test-state-machine --input '{"lambda":"Success"}' --name success-execution
+aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn $STATE_MACHINE_ARN --input '{"lambda":"Success"}' --name success-execution
 
 # InternalError lambda
 aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn arn:aws:states:local:0123456789:stateMachine:test-state-machine --input '{"lambda":"InternalError"}' --name internal-error-execution
@@ -116,5 +123,5 @@ aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machi
 
 The listing of the state machine executions should return one success and two failures:
 ```bash
-ws stepfunctions --endpoint http://localhost:4584 list-executions --state-machine-arn arn:aws:states:local:0123456789:stateMachine:test-state-machine
+aws stepfunctions --endpoint http://localhost:4584 list-executions --state-machine-arn $STATE_MACHINE_ARN
 ```
