@@ -12,6 +12,14 @@ export AWS_PROFILE=<your-profile>
 export AWS_LAMBDA_REGION=<your-lambda-region>
 ```
 
+## Start Servers
+You need to start stepfunctions-local server:
+
+```bash
+# start stepfunctions-local server
+DEBUG=stepfunctions-local:* stepfunctions-local start --lambda-endpoint https://lambda.$AWS_LAMBDA_REGION.amazonaws.com --lambda-region $AWS_LAMBDA_REGION
+```
+
 ## Create policy
 Ref: https://docs.aws.amazon.com/cli/latest/reference/iam/create-policy.html
 
