@@ -12,7 +12,7 @@ You need to start `stepfunctions-local` + `localstack` servers:
 DEBUG=stepfunctions-local:* stepfunctions-local start --lambda-endpoint http://localhost:4574 --lambda-region us-east-1
 
 # start localstack server
-SERVICES=s3,lambda LAMBDA_EXECUTOR=docker localstack start
+SERVICES=lambda LAMBDA_EXECUTOR=docker localstack start
 ```
 
 ## Create lambda functions
