@@ -105,11 +105,16 @@ It can take the following values:
 - `InternalError` > will trigger `InternalError` lambda
 ```bash
 # Success lambda
-aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn arn:aws:states:local:0123456789:stateMachine:my-state-machine --input '{"lambda":"Success"}' --name success-execution
+aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn arn:aws:states:local:0123456789:stateMachine:test-state-machine --input '{"lambda":"Success"}' --name success-execution
 
 # InternalError lambda
-aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn arn:aws:states:local:0123456789:stateMachine:my-state-machine --input '{"lambda":"InternalError"}' --name internal-error-execution
+aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn arn:aws:states:local:0123456789:stateMachine:test-state-machine --input '{"lambda":"InternalError"}' --name internal-error-execution
 
 # Timeout lambda
-aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn arn:aws:states:local:0123456789:stateMachine:my-state-machine --input '{"lambda":"Timeout"}' --name timeout-execution
+aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn arn:aws:states:local:0123456789:stateMachine:test-state-machine --input '{"lambda":"Timeout"}' --name timeout-execution
+```
+
+The listing of the state machine executions should return one success and two failures:
+```bash
+ws stepfunctions --endpoint http://localhost:4584 list-executions --state-machine-arn arn:aws:states:local:0123456789:stateMachine:test-state-machine
 ```
