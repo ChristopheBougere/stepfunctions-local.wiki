@@ -75,10 +75,10 @@ You now have a `$ROLE_ARN` environment variable containing the role arn.
 
 ## Create lambda functions
 We will now create three simple lambda functions:
-- Success: A lambda function that will succeed
-- InternalErrorNotHandled: A lambda function that will fail because of an internal error (error not handled)
-- InternalErrorHandled: A lambda function that will fail because of an internal error (error handled)
-- Timeout: A lambda function that will timeout
+- `Success`: A lambda function that will succeed
+- `InternalErrorNotHandled`: A lambda function that will fail because of an internal error (error not handled)
+- `InternalErrorHandle`d: A lambda function that will fail because of an internal error (error handled)
+- `Timeout`: A lambda function that will timeout
 
 ```bash
 # create handlers file (handlers.json)
