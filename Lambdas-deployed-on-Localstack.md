@@ -78,7 +78,7 @@ aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machi
 aws stepfunctions --endpoint http://localhost:4584 start-execution --state-machine-arn $STATE_MACHINE_ARN --input '{"lambda":"Timeout"}' --name timeout-execution
 ```
 
-The listing of the state machine executions should return one success and two failures:
+The listing of the state machine executions should return one success and three failures:
 ```bash
 aws stepfunctions --endpoint http://localhost:4584 list-executions --state-machine-arn $STATE_MACHINE_ARN
 ```
