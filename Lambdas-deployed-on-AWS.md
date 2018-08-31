@@ -38,7 +38,7 @@ echo '{
       "Resource": [
         "arn:aws:s3:::my-bucket/shared/*"
       ]
-    },
+    }
   ]
 }
 ' > policy.json
