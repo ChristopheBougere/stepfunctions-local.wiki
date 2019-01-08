@@ -4,7 +4,7 @@
 Some dependencies are required in order to use the test commands.
 - Localstack: https://github.com/localstack/localstack
 - JQ : https://stedolan.github.io/jq/
-
+- `output=json` in your `~/.aws/config` file (see [this issue](https://github.com/airware/stepfunctions-local/issues/41#issue-396709291)) 
 ## Start servers
 You need to start `stepfunctions-local` + `localstack` servers:
 ```bash
